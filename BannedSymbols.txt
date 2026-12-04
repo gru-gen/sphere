@@ -1,0 +1,14 @@
+P:System.DateTime.Now;Local-zone wall clock: untestable and zone-dependent. Inject TimeProvider, call GetUtcNow().
+P:System.DateTime.UtcNow;Untestable. Inject TimeProvider and call GetUtcNow().
+P:System.DateTime.Today;Untestable and zone-dependent. Derive the business date from TimeProvider and an explicit zone.
+P:System.DateTimeOffset.Now;Untestable and zone-dependent. Inject TimeProvider and call GetUtcNow().
+P:System.DateTimeOffset.UtcNow;Untestable. Inject TimeProvider and call GetUtcNow().
+M:System.Guid.NewGuid;Random keys fragment B-tree indexes and give no ordering. Use Guid.CreateVersion7().
+M:System.Threading.Thread.Sleep(System.Int32);Blocks a pool thread. Use await Task.Delay(..., ct) or a TimeProvider timer.
+M:System.Threading.Thread.Sleep(System.TimeSpan);Blocks a pool thread. Use await Task.Delay(..., ct) or a TimeProvider timer.
+M:System.Threading.Tasks.Task.Delay(System.Int32);Pass the CancellationToken: an uncancellable delay keeps the host alive at shutdown.
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Pass the CancellationToken: an uncancellable delay keeps the host alive at shutdown.
+M:System.Text.RegularExpressions.Regex.#ctor(System.String);Parsed on every call. Use [GeneratedRegex] or a static instance with a timeout.
+M:System.Text.RegularExpressions.Regex.#ctor(System.String,System.Text.RegularExpressions.RegexOptions);Parsed on every call. Use [GeneratedRegex] or a static instance with a timeout.
+T:System.Random;Not thread-safe; a shared instance corrupts under concurrent use. Use Random.Shared, or RandomNumberGenerator for security.
+T:Newtonsoft.Json.JsonConvert;System.Text.Json with a source-generated context is the only JSON serializer in Sphere.

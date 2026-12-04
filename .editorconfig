@@ -1,0 +1,106 @@
+# Sphere coding conventions. The build enforces them (EnforceCodeStyleInBuild);
+# warnings are errors (Directory.Build.props).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,xml,csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+indent_size = 2
+
+[*.{sh,Dockerfile}]
+indent_size = 2
+
+[*.cs]
+# Organization
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = file_scoped:warning
+
+# Style
+csharp_prefer_braces = true:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+
+# Naming: private fields are _camelCase, async methods end with Async
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+
+dotnet_naming_rule.async_methods_async_suffix.symbols = async_methods
+dotnet_naming_rule.async_methods_async_suffix.style = async_suffix
+dotnet_naming_rule.async_methods_async_suffix.severity = warning
+dotnet_naming_symbols.async_methods.applicable_kinds = method
+dotnet_naming_symbols.async_methods.required_modifiers = async
+dotnet_naming_style.async_suffix.capitalization = pascal_case
+dotnet_naming_style.async_suffix.required_suffix = Async
+
+# Rules enabled on top of latest-recommended. Every rule names the failure behind it.
+
+# --- Async: the three bugs that take a service down ---
+# .Result, .Wait(), GetAwaiter().GetResult(): blocks a pool thread; starvation under load
+dotnet_diagnostic.VSTHRD002.severity = warning
+# async void: the exception cannot be observed and crashes the process
+dotnet_diagnostic.VSTHRD100.severity = warning
+# a Task neither awaited nor stored: its exception is lost, its work races the response
+dotnet_diagnostic.VSTHRD110.severity = warning
+# a synchronous API inside an async method (Thread.Sleep, Stream.Read): same blocking
+dotnet_diagnostic.CA1849.severity = warning
+# a CancellationToken that is available but not forwarded: the work outlives the request
+dotnet_diagnostic.CA2016.severity = warning
+# a ValueTask awaited twice or stored: undefined behaviour, not a slow path
+dotnet_diagnostic.CA2012.severity = warning
+# ConfigureAwait(false): off for applications (ASP.NET Core has no sync context),
+# on in libraries, off again in Web (Blazor needs its context)
+dotnet_diagnostic.CA2007.severity = none
+
+# --- Culture: the Turkish-i class of bugs ---
+# ordinal comparison for identifiers, keys and protocol strings
+dotnet_diagnostic.CA1309.severity = warning
+# StartsWith/EndsWith/IndexOf(string) without StringComparison: culture-sensitive, slow
+dotnet_diagnostic.CA1310.severity = warning
+# explicit StringComparison even on Equals/IndexOf(char): clarity, not correctness -
+# stage 1 of the rule-introduction protocol
+dotnet_diagnostic.CA1307.severity = suggestion
+
+# --- Logging ---
+# LoggerMessage delegates: no boxing and no string formatting when the level is off
+dotnet_diagnostic.CA1848.severity = warning
+
+# --- Banned APIs (BannedSymbols.txt): the message names the replacement ---
+dotnet_diagnostic.RS0030.severity = warning
+
+# --- Visual Studio-specific threading rules that do not apply to a server ---
+# main-thread affinity: there is no UI thread here
+dotnet_diagnostic.VSTHRD010.severity = none
+dotnet_diagnostic.VSTHRD011.severity = none
+dotnet_diagnostic.VSTHRD012.severity = none
+# the ConfigureAwait policy is CA2007 per folder, not this rule
+dotnet_diagnostic.VSTHRD111.severity = none
+# the Async suffix is the naming rule above
+dotnet_diagnostic.VSTHRD200.severity = none

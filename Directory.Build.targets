@@ -1,0 +1,11 @@
+<Project>
+  <!-- Imported AFTER every project file, so nothing here can be overridden by a .csproj
+       (Directory.Build.props, imported before the project, holds the defaults a project
+       may change). -->
+  <PropertyGroup>
+    <!-- The web templates put InvariantGlobalization=true into every new .csproj.
+         Sphere formats prices and dates for several cultures and runs its tests under
+         tr-TR; invariant mode would make all of that silently wrong, so it is off. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,7 @@
+# Building blocks are libraries. A library is called from code that may run on a
+# synchronization context (a test runner, Blazor's renderer, a desktop UI). A library
+# that does not need that context must not capture it: every await gets
+# ConfigureAwait(false). The root .editorconfig keeps CA2007 off for application code,
+# where ASP.NET Core has no synchronization context and the call would be noise.
+[*.cs]
+dotnet_diagnostic.CA2007.severity = warning

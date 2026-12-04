@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.swp
+TestResults/
+coverage/
+*.received.*
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+
+# OS
+.DS_Store
+Thumbs.db

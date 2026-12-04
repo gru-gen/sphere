@@ -1,0 +1,19 @@
+<Project>
+  <!-- Central Package Management: every NuGet version is declared here and nowhere else. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Transitive pinning: a version declared here also overrides the same package
+         when it arrives as a dependency of another one. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Analyzers (referenced from Directory.Build.props)">
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="3.3.4" />
+  </ItemGroup>
+
+  <ItemGroup Label="Application libraries">
+    <!-- Pinned on purpose: 12.5.0 is the last Apache 2.0 release of MediatR; 13+ is commercial. -->
+    <PackageVersion Include="MediatR" Version="12.5.0" />
+  </ItemGroup>
+</Project>

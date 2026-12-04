@@ -1,0 +1,6 @@
+# Blazor components run on the renderer's synchronization context (the Dispatcher) and
+# must come back to it after every await: StateHasChanged() from a thread-pool thread
+# throws InvalidOperationException. ConfigureAwait(false) is therefore a bug in a
+# component, not an optimisation, and CA2007 stays off here on purpose.
+[*.cs]
+dotnet_diagnostic.CA2007.severity = none

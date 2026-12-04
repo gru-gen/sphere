@@ -1,0 +1,65 @@
+<Project>
+  <!-- Imported BEFORE every project file: defaults that a project may override.
+       Rules that a project must not
+       override live in Directory.Build.targets, imported AFTER the project file. -->
+
+  <!-- region: language -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <!-- endregion -->
+
+  <!-- region: gates -->
+  <PropertyGroup>
+    <!-- A warning that does not fail the build is read by nobody after the first month. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The recommended rule set of the SDK analyzers; rules beyond it are enabled
+         one by one in .editorconfig, each with a reason. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Overflow is an error in money code, not a wrap-around; the money projects turn
+         this on in their own .csproj. Elsewhere hashing relies on wrap-around. -->
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Threading rules (VSTHRD*): blocking on tasks, async void, unawaited tasks —
+         the three async bugs that reach production. -->
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers"
+                      PrivateAssets="all" />
+    <!-- Banned APIs: BannedSymbols.txt says what must not be called and what to use. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers"
+                      PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+  <!-- endregion -->
+
+  <!-- region: supply-chain -->
+  <PropertyGroup>
+    <!-- Restore reports known vulnerabilities of high (NU1903) and critical (NU1904)
+         severity, transitive packages included. TreatWarningsAsErrors already makes
+         them errors; the explicit list keeps that intent if a project ever relaxes it. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>high</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
+    <!-- packages.lock.json per project; CI restores in locked mode, so the dependency
+         graph cannot change without a reviewed diff. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <!-- endregion -->
+
+  <!-- region: reproducible -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Company>Sphere</Company>
+    <Product>Sphere</Product>
+    <Authors>Sphere team</Authors>
+  </PropertyGroup>
+  <!-- endregion -->
+</Project>
